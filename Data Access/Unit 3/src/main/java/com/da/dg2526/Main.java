@@ -6,7 +6,6 @@ import com.da.dg2526.Ex6.U3Ex6;
 import com.da.dg2526.Ex7.U3Ex7;
 import com.da.dg2526.Ex8.U3Ex8;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
@@ -15,10 +14,10 @@ public class Main {
 
 
     //final static int UNIT_COUNT = 2;
-    final static int[] RUNNABLE_EXERCISES_U3 = new int[]{5, 6, 7, 8, 10};
-    final static int[] RUNNABLE_EXERCISES_U3_SUB6 = new int[]{1, 2, 3};
-    final static int[] RUNNABLE_EXERCISES_U3_SUB7 = new int[]{1, 2, 3, 4};
-    final static int[] RUNNABLE_EXERCISES_U3_SUB10 = new int[]{1, 3};
+    static final  int[] RUNNABLE_EXERCISES_U3 = {5, 6, 7, 8, 10};
+    static final  int[] RUNNABLE_EXERCISES_U3_SUB6 = {1, 2, 3};
+    static final  int[] RUNNABLE_EXERCISES_U3_SUB7 = {1, 2, 3, 4};
+    static final  int[] RUNNABLE_EXERCISES_U3_SUB10 = {1, 3};
 
     public static void main(String[] args) {
 
@@ -29,7 +28,7 @@ public class Main {
         while (!exit) {
 
             System.out.println("Select runnable exercises in unit 2: " + Arrays.toString(RUNNABLE_EXERCISES_U3));
-            var u3 = InputValidation(scan, RUNNABLE_EXERCISES_U3[RUNNABLE_EXERCISES_U3.length - 1]);
+            var u3 = inputValidation(scan, RUNNABLE_EXERCISES_U3[RUNNABLE_EXERCISES_U3.length - 1]);
             exit = switch (u3) {
                 case 5 -> {
                     new U3Ex5n3();
@@ -37,7 +36,7 @@ public class Main {
                 }
                 case 6 -> {
                     System.out.println("Sub-unit " + u3 + " has " + RUNNABLE_EXERCISES_U3_SUB6.length + " subunits, chose one.");
-                    var sixChoice = InputValidation(scan, RUNNABLE_EXERCISES_U3_SUB6[RUNNABLE_EXERCISES_U3_SUB6.length - 1]);
+                    var sixChoice = inputValidation(scan, RUNNABLE_EXERCISES_U3_SUB6[RUNNABLE_EXERCISES_U3_SUB6.length - 1]);
                     switch (sixChoice) {
                         case 1 -> {
                             new U3Ex6(scan);
@@ -56,7 +55,7 @@ public class Main {
                 }
                 case 7 -> {
                     System.out.println("Sub-unit " + u3 + " has " + RUNNABLE_EXERCISES_U3_SUB7.length + " subunits, chose one.");
-                    var sevenChoice = InputValidation(scan, RUNNABLE_EXERCISES_U3_SUB7[RUNNABLE_EXERCISES_U3_SUB7.length - 1]);
+                    var sevenChoice = inputValidation(scan, RUNNABLE_EXERCISES_U3_SUB7[RUNNABLE_EXERCISES_U3_SUB7.length - 1]);
                     switch (sevenChoice) {
                         case 1 -> {
                             new U3Ex7(scan, 1);
@@ -85,7 +84,7 @@ public class Main {
 
                 case 10 -> {
                     System.out.println("Sub-unit " + u3 + " has " + Arrays.toString(RUNNABLE_EXERCISES_U3_SUB10) + " exercises, chose one.");
-                    var tenChoice = InputValidationSkippedValues(scan, RUNNABLE_EXERCISES_U3_SUB10,List.of(2));
+                    var tenChoice = inputValidationSkippedValues(scan, RUNNABLE_EXERCISES_U3_SUB10,List.of(2));
                     switch (tenChoice) {
                         case 1 -> {
                             new U3Ex10(1);
@@ -110,7 +109,7 @@ public class Main {
 
     }
 
-    public static int InputValidation(Scanner scan, int limit) {
+    public static int inputValidation(Scanner scan, int limit) {
         int unit;
         while (true) {
             var input = scan.nextLine();
@@ -132,7 +131,7 @@ public class Main {
         return unit;
     }
 
-    public static int InputValidationSkippedValues(Scanner scan, int[] array, List<Integer> skippedValues) {
+    public static int inputValidationSkippedValues(Scanner scan, int[] array, List<Integer> skippedValues) {
         int unit;
         var limit = array[array.length-1];
         while (true) {

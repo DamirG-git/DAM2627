@@ -2,7 +2,6 @@ package com.da.dg2526.Ex8;
 
 import com.da.dg2526.Utility;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Scanner;
