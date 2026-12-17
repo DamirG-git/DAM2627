@@ -1,7 +1,6 @@
 package org.dg.repository;
 
 import org.dg.database.Connection;
-import org.dg.entities.Book;
 import org.dg.entities.User;
 
 public class UserRepo extends AbstractRepo {

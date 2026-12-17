@@ -2,7 +2,6 @@ package org.dg.repository;
 
 import org.dg.database.Connection;
 import org.dg.entities.Lending;
-import org.hibernate.exception.ConstraintViolationException;
 
 import java.time.LocalDate;
 import java.time.ZoneId;

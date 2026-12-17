@@ -1,5 +1,7 @@
 package org.dg.service;
 
+import org.dg.dto.LendBookResult;
+import org.dg.dto.ReturnBookResult;
 import org.dg.entities.Book;
 import org.dg.entities.Lending;
 import org.dg.entities.User;
@@ -31,66 +33,55 @@ public class LendingService {
 
     public static final int RENT_LIMIT_PER_USER = 3;
 
-
-    public static class LendBookResult {
-        public String bookName;
-        public int bookCopies;
-
-        public long lendingsOnBook;
-        public int lendingCode;
-        public LendBookCode code;
-
-        public Exception dbException;
-
-    }
-
-    public enum LendBookCode {
-        SUCCESS,
-        WARN_NO_USER_FOUND,
-        WARN_NO_BOOK_FOUND,
-        WARN_NO_BOOK_OR_USER,
-        WARN_NO_FREE_COPIES,
-        WARN_USER_OVER_RENT_LIMIT,
-        ERROR_ON_LENDING
-    }
-
-
-    public LendBookResult lendBook(String bookIsbn, String userId) {
+    public LendBookResult lendBook(String isbnRaw, String userIdRaw) {
 
         var response = new LendBookResult();
+        var userResult = User.validateCode(userIdRaw);
+        var isbnResult = Book.validateIsbn(isbnRaw);
 
-        var book = bookRepo.findById(bookIsbn);
+        if(isbnResult.message()!=null||userResult.message()!=null){
+            response.code = LendBookResult.LendBookCode.WARN_INPUT_VALIDATION_FAILED;
+            response.errorMessage = isbnResult.message()+userResult.message();
+            return response;
+        }
+
+        var isbn = isbnResult.result();
+        var userId = userResult.result();
+
+        var book = bookRepo.findById(isbn);
         var user = userRepo.findById(userId);
 
+
+
         if (book == null && user == null) {
-            response.code = LendBookCode.WARN_NO_BOOK_OR_USER;
+            response.code = LendBookResult.LendBookCode.WARN_NO_BOOK_OR_USER;
             return response;
         }
 
         if (book == null) {
-            response.code = LendBookCode.WARN_NO_BOOK_FOUND;
+            response.code = LendBookResult.LendBookCode.WARN_NO_BOOK_FOUND;
             return response;
         }
 
         if (user == null) {
-            response.code = LendBookCode.WARN_NO_USER_FOUND;
+            response.code = LendBookResult.LendBookCode.WARN_NO_USER_FOUND;
             return response;
         }
 
         var lendings = lendingRepo.findLendingsByUserId(userId);
 
         if (lendings >= RENT_LIMIT_PER_USER) {
-            response.bookName = user.getName();
-            response.code = LendBookCode.WARN_USER_OVER_RENT_LIMIT;
+            response.bookTitle = user.getName();
+            response.code = LendBookResult.LendBookCode.WARN_USER_OVER_RENT_LIMIT;
             return response;
         }
 
-        var bookLendings = lendingRepo.findLendingsByBookId(bookIsbn);
+        var bookLendings = lendingRepo.findLendingsByBookId(isbn);
         if (bookLendings >= book.getCopies()) {
-            response.bookCopies = book.getCopies();
-            response.bookName = book.getTitle();
-            response.lendingsOnBook = bookLendings;
-            response.code = LendBookCode.WARN_NO_FREE_COPIES;
+            response.bookCopiesCount = book.getCopies();
+            response.bookTitle = book.getTitle();
+            response.lendingsOnBookCount = bookLendings;
+            response.code = LendBookResult.LendBookCode.WARN_NO_FREE_COPIES;
             return response;
         }
 
@@ -103,53 +94,52 @@ public class LendingService {
         lending.setBorrower(user);
         lending.setLendingdate(LocalDate.now(ZoneId.of("UTC")));
         try{
-            response.lendingCode = lendingRepo.createLending(lending);
+            response.lendingId = lendingRepo.createLending(lending);
         }catch (Exception ex){
-            response.code = LendBookCode.ERROR_ON_LENDING;
-            response.dbException = ex;
+            response.code = LendBookResult.LendBookCode.ERROR_ON_LENDING;
+            response.dbException = ex.getClass().getSimpleName();
             return response;
         }
 
-        response.code = LendBookCode.SUCCESS;
+        response.code = LendBookResult.LendBookCode.SUCCESS;
         return response;
     }
 
 
-    public enum ReturnBookCode {
-        SUCCESS,
-        WARN_NO_USER_FOUND,
-        WARN_NO_BOOK_FOUND,
-        WARN_NO_BOOK_OR_USER,
-        WARN_NO_LENDING_FOR_USER_FOUND,
-        ERROR_ON_RETURNING_BOOK
-    }
 
-    public static class ReturnBookResult {
-        public String bookName;
-        public int lendingCode;
-        public ReturnBookCode code;
 
-        public Exception dbException;
-    }
 
-    public ReturnBookResult returnBook(String isbn, String userId) {
+
+    public ReturnBookResult returnBook(String isbnRaw, String userIdRaw) {
 
         var response = new ReturnBookResult();
+        var userResult = User.validateCode(userIdRaw);
+        var isbnResult = Book.validateIsbn(isbnRaw);
+
+        if(isbnResult.message()!=null||userResult.message()!=null){
+            response.code = ReturnBookResult.ReturnBookCode.WARN_INPUT_VALIDATION_FAILED;
+            response.errorMessage = isbnResult.message()+userResult.message();
+            return response;
+        }
+
+        var isbn = isbnResult.result();
+        var userId = userResult.result();
+
         var book = bookRepo.findById(isbn);
         var user = userRepo.findById(userId);
 
         if (book == null && user == null) {
-            response.code = ReturnBookCode.WARN_NO_BOOK_OR_USER;
+            response.code = ReturnBookResult.ReturnBookCode.WARN_NO_BOOK_OR_USER;
             return response;
         }
 
         if (book == null) {
-            response.code = ReturnBookCode.WARN_NO_BOOK_FOUND;
+            response.code = ReturnBookResult.ReturnBookCode.WARN_NO_BOOK_FOUND;
             return response;
         }
 
         if (user == null) {
-            response.code = ReturnBookCode.WARN_NO_USER_FOUND;
+            response.code = ReturnBookResult.ReturnBookCode.WARN_NO_USER_FOUND;
             return response;
         }
 
@@ -157,18 +147,18 @@ public class LendingService {
 
         var lending = lendingRepo.findLendingByBookIdAndUserId(isbn, userId);
         if (lending == null) {
-            response.code = ReturnBookCode.WARN_NO_LENDING_FOR_USER_FOUND;
+            response.code = ReturnBookResult.ReturnBookCode.WARN_NO_LENDING_FOR_USER_FOUND;
             return response;
         }
         response.lendingCode = lending.getId();
 
         try{
             lendingRepo.setLendingReturnDate(lending);
-            response.code = ReturnBookCode.SUCCESS;
+            response.code = ReturnBookResult.ReturnBookCode.SUCCESS;
             return response;
         }catch (Exception ex){
-            response.code = ReturnBookCode.ERROR_ON_RETURNING_BOOK;
-            response.dbException = ex;
+            response.code = ReturnBookResult.ReturnBookCode.ERROR_ON_RETURNING_BOOK;
+            response.dbException = ex.getClass().getSimpleName();
             return response;
         }
     }

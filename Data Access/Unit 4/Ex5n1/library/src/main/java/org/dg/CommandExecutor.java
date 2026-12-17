@@ -5,7 +5,6 @@ import org.dg.utils.AbstractLogger;
 import org.dg.utils.ApplicationLogger;
 
 import java.util.Arrays;
-import java.util.Scanner;
 
 public class CommandExecutor extends AbstractLogger {
 

@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
+import static org.dg.utils.messages.AppMessages.ValidationMessages.*;
+
 public class ApplicationValidator {
 
     public record ResultValue<T>(T result, String message) {
@@ -16,10 +18,6 @@ public class ApplicationValidator {
     private ApplicationValidator() {
     }
 
-
-    public static final String STR_TOO_SHORT = " is too short.\n";
-    public static final String STR_TOO_LONG = " is too long.\n";
-    public static final String STR_INVALID_PATTERN = " has an invalid format.\n";
 
     public static ResultValue<String> basicStringVerification(
             String label,
@@ -53,9 +51,8 @@ public class ApplicationValidator {
         return new ResultValue<>(input, null);
     }
 
-    public static final String VALUE_INVALID_INT = " is invalid number.\n";
-    public static final String INT_VALUE_TOO_HIGH = " is too high.\n";
-    public static final String INT_VALUE_TOO_LOW = " is too low.\n";
+
+
 
     public static ResultValue<Integer> basicIntegerVerification(
             String label,
@@ -86,13 +83,6 @@ public class ApplicationValidator {
         }
         return new ResultValue<>(rawInt, null);
     }
-
-
-    public static final String VALUE_INVALID_PATH = " is invalid path.\n";
-    public static final String PATH_NOT_EXISTING_FILE = " does not exist.\n";
-    public static final String PATH_NOT_REGULAR_FILE = " is not a regular file.\n";
-    public static final String PATH_NOT_READABLE_FILE = " is not a readable file.\n";
-    public static final String VALUE_INVALID_XML_FILE = " is not a valid XML file.\n";
 
 
     public static ResultValue<Path> basicPathVerification(String label, String input) {
@@ -157,9 +147,6 @@ public class ApplicationValidator {
 
         return new ResultValue<>(date, null);
     }
-
-    public static final String VALUE_IS_NULL = " is null.\n";
-    public static final String VALUE_IS_EMPTY = " is empty.\n";
 
     private static ResultValue<String> isEmptyInput(String label, String input) {
         if (input == null) {
