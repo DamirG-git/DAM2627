@@ -28,9 +28,8 @@ public class Connection {
     private static Connection instance;
 
     public static synchronized Connection getInstance() {
-        if(instance == null){
-            return instance = new Connection();
-        }
+        if (instance != null) return instance;
+        instance = new Connection();
         return instance;
     }
 

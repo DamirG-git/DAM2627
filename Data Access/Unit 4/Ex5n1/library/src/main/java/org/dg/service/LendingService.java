@@ -8,6 +8,7 @@ import org.dg.repository.LendingRepo;
 import org.dg.repository.UserRepo;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class LendingService {
 
@@ -39,6 +40,8 @@ public class LendingService {
         public int lendingCode;
         public LendBookCode code;
 
+        public Exception dbException;
+
     }
 
     public enum LendBookCode {
@@ -47,7 +50,8 @@ public class LendingService {
         WARN_NO_BOOK_FOUND,
         WARN_NO_BOOK_OR_USER,
         WARN_NO_FREE_COPIES,
-        WARN_USER_OVER_RENT_LIMIT
+        WARN_USER_OVER_RENT_LIMIT,
+        ERROR_ON_LENDING
     }
 
 
@@ -97,8 +101,15 @@ public class LendingService {
         var lending = new Lending();
         lending.setBook(book);
         lending.setBorrower(user);
-        lending.setLendingdate(LocalDate.now());
-        response.lendingCode = lendingRepo.createLending(lending);
+        lending.setLendingdate(LocalDate.now(ZoneId.of("UTC")));
+        try{
+            response.lendingCode = lendingRepo.createLending(lending);
+        }catch (Exception ex){
+            response.code = LendBookCode.ERROR_ON_LENDING;
+            response.dbException = ex;
+            return response;
+        }
+
         response.code = LendBookCode.SUCCESS;
         return response;
     }
@@ -109,7 +120,8 @@ public class LendingService {
         WARN_NO_USER_FOUND,
         WARN_NO_BOOK_FOUND,
         WARN_NO_BOOK_OR_USER,
-        WARN_NO_LENDING_FOR_USER_FOUND
+        WARN_NO_LENDING_FOR_USER_FOUND,
+        ERROR_ON_RETURNING_BOOK
     }
 
     public static class ReturnBookResult {
@@ -117,6 +129,7 @@ public class LendingService {
         public int lendingCode;
         public ReturnBookCode code;
 
+        public Exception dbException;
     }
 
     public ReturnBookResult returnBook(String isbn, String userId) {
@@ -149,9 +162,15 @@ public class LendingService {
         }
         response.lendingCode = lending.getId();
 
-        lendingRepo.setLendingReturnDate(lending);
-        response.code = ReturnBookCode.SUCCESS;
-        return response;
+        try{
+            lendingRepo.setLendingReturnDate(lending);
+            response.code = ReturnBookCode.SUCCESS;
+            return response;
+        }catch (Exception ex){
+            response.code = ReturnBookCode.ERROR_ON_RETURNING_BOOK;
+            response.dbException = ex;
+            return response;
+        }
     }
 
 

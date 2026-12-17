@@ -75,6 +75,10 @@ public class LendingController extends AbstractLogger {
                     logWarning(String.format(
                             WARN_BOOK_OUT_OF_COPIES_FORMAT_BOOKNAME_COPIES_COPLEND,
                             result.bookName,result.bookCopies, result.lendingsOnBook));
+            case ERROR_ON_LENDING -> {
+                logError(ERROR_ON_RETURNING_BOOK + result.dbException.getMessage());
+                logWarning(WARN_EX_ON_RETURN+result.dbException.getClass().getSimpleName());
+            }
         }
     }
 
@@ -87,6 +91,9 @@ public class LendingController extends AbstractLogger {
 
     public static final String WARN_MISSING_ARGS_RETURN = "Missing arguments to return a book!\n";
     public static final String WARN_LENDING_NOT_FOUND_FORMAT_USERID_BOOKNAME = "Lending not found for user %s with book %s!\n";
+
+    public static final String ERROR_ON_RETURNING_BOOK ="DB thrown exception on trying to return a book!\n";
+    public static final String WARN_EX_ON_RETURN = "Error on returning the book: ";
 
     public void returnBook(String[] args) {
         if (args.length < RETURN_BOOK_ARG_COUNT) {
@@ -118,6 +125,11 @@ public class LendingController extends AbstractLogger {
                             userId, isbn));
             case WARN_NO_LENDING_FOR_USER_FOUND ->
                     logWarning(String.format(WARN_LENDING_NOT_FOUND_FORMAT_USERID_BOOKNAME,userId,result.bookName));
+            case ERROR_ON_RETURNING_BOOK -> {
+                logError(ERROR_ON_RETURNING_BOOK + result.dbException.getMessage());
+                logWarning(WARN_EX_ON_RETURN+result.dbException.getClass().getSimpleName());
+            }
+
         }
 
     }
