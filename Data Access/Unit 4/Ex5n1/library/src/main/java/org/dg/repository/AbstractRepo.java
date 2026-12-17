@@ -10,4 +10,11 @@ public class AbstractRepo {
         this.connection = connection;
     }
 
+
+    public <T, V> T findById(Class<T> object, V value) {
+        try(var session = connection.getSession()){
+            return session.find(object,value);
+        }
+    }
+
 }

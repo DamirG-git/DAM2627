@@ -12,10 +12,4 @@ public class BookRepo extends AbstractRepo {
     public BookRepo(Connection connection) {
         super(connection);
     }
-    public Book findById(String bookId){
-        try(var session = connection.getSession()){
-            return session.find(Book.class,bookId);
-        }
-    }
-
 }

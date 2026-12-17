@@ -13,10 +13,4 @@ public class UserRepo extends AbstractRepo {
         super(connection);
     }
 
-    public User findById(String userId) {
-        try (var session = connection.getSession()) {
-            return session.find(User.class, userId);
-        }
-    }
-
 }

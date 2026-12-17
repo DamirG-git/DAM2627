@@ -39,18 +39,17 @@ public class LendingService {
         var userResult = User.validateCode(userIdRaw);
         var isbnResult = Book.validateIsbn(isbnRaw);
 
-        if(isbnResult.message()!=null||userResult.message()!=null){
+        if (isbnResult.message() != null || userResult.message() != null) {
             response.code = LendBookResult.LendBookCode.WARN_INPUT_VALIDATION_FAILED;
-            response.errorMessage = isbnResult.message()+userResult.message();
+            response.errorMessage = isbnResult.message() + userResult.message();
             return response;
         }
 
         var isbn = isbnResult.result();
         var userId = userResult.result();
 
-        var book = bookRepo.findById(isbn);
-        var user = userRepo.findById(userId);
-
+        var book = bookRepo.findById(Book.class, isbn);
+        var user = userRepo.findById(User.class, userId);
 
 
         if (book == null && user == null) {
@@ -93,9 +92,9 @@ public class LendingService {
         lending.setBook(book);
         lending.setBorrower(user);
         lending.setLendingdate(LocalDate.now(ZoneId.of("UTC")));
-        try{
+        try {
             response.lendingId = lendingRepo.createLending(lending);
-        }catch (Exception ex){
+        } catch (Exception ex) {
             response.code = LendBookResult.LendBookCode.ERROR_ON_LENDING;
             response.dbException = ex.getClass().getSimpleName();
             return response;
@@ -106,27 +105,23 @@ public class LendingService {
     }
 
 
-
-
-
-
     public ReturnBookResult returnBook(String isbnRaw, String userIdRaw) {
 
         var response = new ReturnBookResult();
         var userResult = User.validateCode(userIdRaw);
         var isbnResult = Book.validateIsbn(isbnRaw);
 
-        if(isbnResult.message()!=null||userResult.message()!=null){
+        if (isbnResult.message() != null || userResult.message() != null) {
             response.code = ReturnBookResult.ReturnBookCode.WARN_INPUT_VALIDATION_FAILED;
-            response.errorMessage = isbnResult.message()+userResult.message();
+            response.errorMessage = isbnResult.message() + userResult.message();
             return response;
         }
 
         var isbn = isbnResult.result();
         var userId = userResult.result();
 
-        var book = bookRepo.findById(isbn);
-        var user = userRepo.findById(userId);
+        var book = bookRepo.findById(Book.class, isbn);
+        var user = userRepo.findById(User.class, userId);
 
         if (book == null && user == null) {
             response.code = ReturnBookResult.ReturnBookCode.WARN_NO_BOOK_OR_USER;
@@ -152,11 +147,11 @@ public class LendingService {
         }
         response.lendingCode = lending.getId();
 
-        try{
+        try {
             lendingRepo.setLendingReturnDate(lending);
             response.code = ReturnBookResult.ReturnBookCode.SUCCESS;
             return response;
-        }catch (Exception ex){
+        } catch (Exception ex) {
             response.code = ReturnBookResult.ReturnBookCode.ERROR_ON_RETURNING_BOOK;
             response.dbException = ex.getClass().getSimpleName();
             return response;
